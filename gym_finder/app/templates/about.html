@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}About - Gym Finder{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <h1 class="mb-4">About Gym Finder Kathmandu</h1>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3 class="card-title">Our Mission</h3>
+                    <p class="card-text">
+                        Gym Finder Kathmandu is dedicated to helping fitness enthusiasts discover the perfect gym 
+                        that matches their needs and goals. We believe everyone deserves access to quality fitness 
+                        facilities and supportive communities to achieve their health objectives.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3 class="card-title">What We Offer</h3>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <strong>Comprehensive Gym Database</strong> - Detailed information about all major gyms in Kathmandu
+                        </li>
+                        <li class="list-group-item">
+                            <strong>User Reviews & Ratings</strong> - Read honest reviews from gym members
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Easy Search</strong> - Find gyms by location, facilities, and pricing
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Favorites Management</strong> - Save your favorite gyms for quick access
+                        </li>
+                        <li class="list-group-item">
+                            <strong>User Accounts</strong> - Secure registration and profile management
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3 class="card-title">Why Choose Us?</h3>
+                    <p class="card-text">
+                        We provide the most comprehensive and up-to-date information about gyms in Kathmandu. 
+                        Our platform makes it easy to compare different fitness centers and make informed decisions 
+                        about where to train.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3 class="card-title">Technology Stack</h3>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Backend</h5>
+                            <ul>
+                                <li>Flask Web Framework</li>
+                                <li>SQLAlchemy ORM</li>
+                                <li>Flask-Login</li>
+                                <li>SQLite Database</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Frontend</h5>
+                            <ul>
+                                <li>HTML5</li>
+                                <li>CSS3</li>
+                                <li>Bootstrap 5</li>
+                                <li>Responsive Design</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="alert alert-info">
+                <h4 class="alert-heading">Get Started!</h4>
+                <p>
+                    Start exploring gyms in Kathmandu today. 
+                    <a href="{{ url_for('main.index') }}" class="alert-link">Browse all gyms</a> or 
+                    <a href="{{ url_for('main.search') }}" class="alert-link">search by location</a>.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

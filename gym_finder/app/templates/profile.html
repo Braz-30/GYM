@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - Gym Finder{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-body p-4">
+                    <h2 class="card-title mb-4">My Profile</h2>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Username</h6>
+                            <p class="fs-5">{{ user.username }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Email</h6>
+                            <p class="fs-5">{{ user.email }}</p>
+                        </div>
+                    </div>
+                    
+                    {% if user.full_name %}
+                    <div class="mb-4">
+                        <h6 class="text-muted">Full Name</h6>
+                        <p class="fs-5">{{ user.full_name }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Member Since</h6>
+                            <p class="fs-5">{{ user.created_at.strftime('%B %d, %Y') }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Favorite Gyms</h6>
+                            <p class="fs-5">{{ user.favorites|length }}</p>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="mt-4">
+                        <h5>Quick Stats</h5>
+                        <div class="row">
+                            <div class="col-md-4 text-center">
+                                <h3 class="text-primary">{{ user.favorites|length }}</h3>
+                                <p class="text-muted">Favorites</p>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <h3 class="text-info">{{ user.reviews|length }}</h3>
+                                <p class="text-muted">Reviews</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <a href="{{ url_for('gym.favorites') }}" class="btn btn-outline-primary">
+                            <i class="bi bi-heart"></i> View My Favorites
+                        </a>
+                        <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

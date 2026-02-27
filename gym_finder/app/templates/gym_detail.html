@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}{{ gym.name }} - Gym Finder{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <!-- Gym Image and Basic Info -->
+        <div class="col-lg-4">
+            {% if gym.image_url %}
+            <img src="{{ gym.image_url }}" class="img-fluid rounded mb-3" alt="{{ gym.name }}">
+            {% else %}
+            <div class="bg-secondary text-white rounded mb-3 d-flex align-items-center justify-content-center" style="height: 300px;">
+                <i class="bi bi-dumbbell" style="font-size: 5rem;"></i>
+            </div>
+            {% endif %}
+            
+            <!-- Actions -->
+            <div class="d-grid gap-2">
+                {% if current_user.is_authenticated %}
+                <form method="POST" action="{{ url_for('gym.toggle_favorite', gym_id=gym.id) }}" style="display: inline;">
+                    {% if is_favorite %}
+                    <button type="submit" class="btn btn-danger w-100">
+                        <i class="bi bi-heart-fill"></i> Remove from Favorites
+                    </button>
+                    {% else %}
+                    <button type="submit" class="btn btn-outline-danger w-100">
+                        <i class="bi bi-heart"></i> Add to Favorites
+                    </button>
+                    {% endif %}
+                </form>
+                {% else %}
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-heart"></i> Login to Add Favorites
+                </a>
+                {% endif %}
+                
+                {% if gym.website %}
+                <a href="{{ gym.website }}" target="_blank" class="btn btn-outline-secondary">
+                    <i class="bi bi-globe"></i> Visit Website
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Gym Details -->
+        <div class="col-lg-8">
+            <h1 class="mb-2">{{ gym.name }}</h1>
+            
+            <!-- Rating -->
+            {% if avg_rating > 0 %}
+            <div class="mb-3">
+                <div class="stars mb-2">
+                    {% for i in range(1, 6) %}
+                        <i class="bi bi-star{{ '-fill' if i <= avg_rating else '' }}"></i>
+                    {% endfor %}
+                </div>
+                <p class="text-muted">{{ avg_rating }}/5 ({{ reviews|length }} reviews)</p>
+            </div>
+            {% endif %}
+            
+            <!-- Location -->
+            <div class="mb-3">
+                <h5><i class="bi bi-geo-alt"></i> Location</h5>
+                <p>{{ gym.location }}</p>
+                {% if gym.address %}
+                <p class="text-muted">{{ gym.address }}</p>
+                {% endif %}
+            </div>
+            
+            <!-- Contact -->
+            <div class="mb-3">
+                <h5><i class="bi bi-telephone"></i> Contact Information</h5>
+                {% if gym.phone %}
+                <p><strong>Phone:</strong> <a href="tel:{{ gym.phone }}">{{ gym.phone }}</a></p>
+                {% endif %}
+                {% if gym.email %}
+                <p><strong>Email:</strong> <a href="mailto:{{ gym.email }}">{{ gym.email }}</a></p>
+                {% endif %}
+            </div>
+            
+            <!-- Hours and Price -->
+            <div class="row mb-3">
+                {% if gym.opening_hours %}
+                <div class="col-md-6">
+                    <h5><i class="bi bi-clock"></i> Opening Hours</h5>
+                    <p>{{ gym.opening_hours }}</p>
+                </div>
+                {% endif %}
+                
+                {% if gym.price_per_month %}
+                <div class="col-md-6">
+                    <h5><i class="bi bi-tag"></i> Membership</h5>
+                    <p class="text-primary fs-5 fw-bold">Rs. {{ "%.0f"|format(gym.price_per_month) }}/month</p>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Description -->
+            {% if gym.description %}
+            <div class="mb-3">
+                <h5>About</h5>
+                <p>{{ gym.description }}</p>
+            </div>
+            {% endif %}
+            
+            <!-- Facilities -->
+            {% if gym.get_facilities_list() %}
+            <div class="mb-3">
+                <h5><i class="bi bi-building"></i> Facilities</h5>
+                <div class="row">
+                    {% for facility in gym.get_facilities_list() %}
+                    <div class="col-md-6">
+                        <span class="badge bg-info mb-2">{{ facility }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Reviews Section -->
+    <div class="row mt-5">
+        <div class="col-lg-8">
+            <h3 class="mb-4">Reviews</h3>
+            
+            {% if current_user.is_authenticated %}
+            <!-- Add Review Form -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        {% if user_review %}
+                        Edit Your Review
+                        {% else %}
+                        Leave a Review
+                        {% endif %}
+                    </h5>
+                    
+                    <form method="POST" action="{{ url_for('gym.add_review', gym_id=gym.id) }}">
+                        <div class="mb-3">
+                            <label for="rating" class="form-label">Rating</label>
+                            <div class="star-rating">
+                                {% for i in range(1, 6) %}
+                                <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" 
+                                       {% if user_review and user_review.rating == i %}checked{% endif %} required>
+                                <label for="star{{ i }}" class="star-label">★</label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="comment" class="form-label">Comment (optional)</label>
+                            <textarea class="form-control" id="comment" name="comment" rows="4" 
+                                      placeholder="Share your experience...">{% if user_review %}{{ user_review.comment }}{% endif %}</textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            {% if user_review %}
+                            Update Review
+                            {% else %}
+                            Submit Review
+                            {% endif %}
+                        </button>
+                        
+                        {% if user_review %}
+                        <form method="POST" action="{{ url_for('gym.delete_review', gym_id=gym.id) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Delete your review?')">
+                                Delete Review
+                            </button>
+                        </form>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-info mb-4">
+                <a href="{{ url_for('auth.login') }}" class="alert-link">Login</a> to leave a review
+            </div>
+            {% endif %}
+            
+            <!-- Reviews List -->
+            {% if reviews %}
+            <div class="reviews-list">
+                {% for review in reviews %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="card-title">{{ review.user.username }}</h6>
+                                <div class="stars mb-2">
+                                    {% for i in range(1, 6) %}
+                                        <i class="bi bi-star{{ '-fill' if i <= review.rating else '' }} text-warning"></i>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ review.created_at.strftime('%B %d, %Y') }}</small>
+                        </div>
+                        
+                        {% if review.comment %}
+                        <p class="card-text">{{ review.comment }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="alert alert-secondary">
+                No reviews yet. Be the first to review this gym!
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.stars i {
+    color: #ffc107;
+    margin-right: 5px;
+}
+
+.star-rating {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    width: fit-content;
+}
+
+.star-rating input {
+    display: none;
+}
+
+.star-label {
+    cursor: pointer;
+    font-size: 2rem;
+    color: #ddd;
+    transition: color 0.2s;
+}
+
+.star-rating input:checked ~ .star-label,
+.star-label:hover,
+.star-label:hover ~ .star-label {
+    color: #ffc107;
+}
+
+.reviews-list {
+    max-height: 600px;
+    overflow-y: auto;
+}
+</style>
+{% endblock %}
